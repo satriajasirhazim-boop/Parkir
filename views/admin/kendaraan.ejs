@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kelola Kendaraan</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <%- include('../partials/sidebar', { user, currentPage: 'kendaraan' }) %>
+  
+  <div class="main-content">
+    <div class="container">
+      <h1>🚗 Kelola Kendaraan</h1>
+      
+      <% if (typeof successMessage !== 'undefined' && successMessage) { %>
+        <div class="alert alert-success">
+          <span>✓</span>
+          <span><%= successMessage %></span>
+          <span class="alert-close" onclick="this.parentElement.remove()">×</span>
+        </div>
+      <% } %>
+      
+      <% if (typeof errorMessage !== 'undefined' && errorMessage) { %>
+        <div class="alert alert-error">
+          <span>⚠</span>
+          <span><%= errorMessage %></span>
+          <span class="alert-close" onclick="this.parentElement.remove()">×</span>
+        </div>
+      <% } %>
+    
+    <button class="btn btn-primary" onclick="document.getElementById('addModal').style.display='block'">+ Tambah Kendaraan</button>
+    
+    <div class="table-container" style="margin-top: 20px;">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Plat Nomor</th>
+            <th>Jenis</th>
+            <th>Warna</th>
+            <th>Pemilik</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% kendaraan.forEach(k => { %>
+            <tr>
+              <td><%= k.id_kendaraan %></td>
+              <td><%= k.plat_nomor %></td>
+              <td><%= k.jenis_kendaraan %></td>
+              <td><%= k.warna %></td>
+              <td><%= k.pemilik %></td>
+              <td>
+                <form method="POST" action="/admin/kendaraan/delete/<%= k.id_kendaraan %>" style="display:inline;" onsubmit="return confirm('Yakin hapus kendaraan ini?')">
+                  <button type="submit" class="btn btn-danger">Hapus</button>
+                </form>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Modal Tambah -->
+  <div id="addModal" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="document.getElementById('addModal').style.display='none'">&times;</span>
+      <h2>Tambah Kendaraan</h2>
+      <form method="POST" action="/admin/kendaraan/add">
+        <div class="form-group">
+          <label>Plat Nomor</label>
+          <input type="text" name="plat_nomor" id="add_plat" maxlength="15" required style="text-transform: uppercase;" oninput="checkMaxLength(this, 15, 'add-plat-counter')">
+          <small class="char-counter" id="add-plat-counter">0/15 karakter</small>
+        </div>
+        <div class="form-group">
+          <label>Jenis Kendaraan</label>
+          <select name="jenis_kendaraan" required>
+            <option value="">-- Pilih Jenis --</option>
+            <option value="motor">Motor</option>
+            <option value="mobil">Mobil</option>
+            <option value="lainnya">Lainnya</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Warna</label>
+          <input type="text" name="warna" id="add_warna" maxlength="20" required style="text-transform: uppercase;" oninput="checkMaxLength(this, 20, 'add-warna-counter')">
+          <small class="char-counter" id="add-warna-counter">0/20 karakter</small>
+        </div>
+        <div class="form-group">
+          <label>Pemilik</label>
+          <input type="text" name="pemilik" id="add_pemilik" maxlength="50" value="-" required oninput="checkMaxLength(this, 50, 'add-pemilik-counter')">
+          <small class="char-counter" id="add-pemilik-counter">1/50 karakter</small>
+        </div>
+        <button type="submit" class="btn btn-primary">Simpan</button>
+      </form>
+    </div>
+  </div>
+  
+  <script>
+    function checkMaxLength(input, max, counterId) {
+      const counter = document.getElementById(counterId);
+      if (counter) {
+        counter.textContent = input.value.length + '/' + max + ' karakter';
+        
+        if (input.value.length >= max * 0.9) {
+          counter.classList.add('warning');
+        } else {
+          counter.classList.remove('warning');
+        }
+        
+        if (input.value.length >= max) {
+          counter.classList.add('danger');
+          alert(`⚠️ Maksimal ${max} karakter untuk ${input.previousElementSibling.textContent}`);
+        } else {
+          counter.classList.remove('danger');
+        }
+      }
+    }
+    
+    // Auto-hide alerts after 5 seconds
+    setTimeout(() => {
+      const alerts = document.querySelectorAll('.alert');
+      alerts.forEach(alert => {
+        alert.style.opacity = '0';
+        alert.style.transform = 'translateY(-10px)';
+        setTimeout(() => alert.remove(), 300);
+      });
+    }, 5000);
+  </script>
+</body>
+</html>

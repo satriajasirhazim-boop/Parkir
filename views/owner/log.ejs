@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Log Aktivitas</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <%- include('../partials/sidebar', { user, currentPage: 'log' }) %>
+  
+  <div class="main-content">
+    <div class="container">
+      <h1>📋 Log Aktivitas</h1>
+      
+      <!-- Filter Form -->
+      <div class="table-container" style="margin-bottom: 24px;">
+        <form method="GET" action="/owner/log" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; align-items: end;">
+          <div class="form-group" style="margin: 0;">
+            <label>Tanggal Mulai</label>
+            <input type="date" name="tanggal_mulai" value="<%= typeof filter !== 'undefined' && filter.tanggal_mulai ? filter.tanggal_mulai : '' %>" style="padding: 10px 14px;">
+          </div>
+          
+          <div class="form-group" style="margin: 0;">
+            <label>Tanggal Selesai</label>
+            <input type="date" name="tanggal_selesai" value="<%= typeof filter !== 'undefined' && filter.tanggal_selesai ? filter.tanggal_selesai : '' %>" style="padding: 10px 14px;">
+          </div>
+          
+          <div class="form-group" style="margin: 0;">
+            <label>Jenis Aktivitas</label>
+            <select name="jenis" style="padding: 10px 14px;">
+              <option value="">Semua</option>
+              <option value="masuk" <%= typeof filter !== 'undefined' && filter.jenis === 'masuk' ? 'selected' : '' %>>Kendaraan Masuk</option>
+              <option value="keluar" <%= typeof filter !== 'undefined' && filter.jenis === 'keluar' ? 'selected' : '' %>>Kendaraan Keluar</option>
+            </select>
+          </div>
+          
+          <div style="display: flex; gap: 8px;">
+            <button type="submit" class="btn btn-primary" style="padding: 10px 20px;">🔍 Filter</button>
+            <a href="/owner/log" class="btn btn-warning" style="padding: 10px 20px;">↻ Reset</a>
+          </div>
+        </form>
+      </div>
+      
+      <!-- Summary Cards -->
+      <div class="stats-grid" style="margin-bottom: 32px;">
+        <div class="stat-card">
+          <h3>Total Aktivitas</h3>
+          <div class="stat-number"><%= typeof logs !== 'undefined' ? logs.length : 0 %></div>
+        </div>
+        
+        <div class="stat-card">
+          <h3>Total Pendapatan</h3>
+          <div class="stat-number" style="font-size: 32px;">Rp <%= typeof totalPendapatan !== 'undefined' ? totalPendapatan.toLocaleString('id-ID') : 0 %></div>
+        </div>
+        
+        <div class="stat-card">
+          <h3>Transaksi Keluar</h3>
+          <div class="stat-number"><%= typeof logs !== 'undefined' ? logs.filter(l => l.aktivitas && l.aktivitas.includes('keluar')).length : 0 %></div>
+        </div>
+        
+        <div class="stat-card">
+          <h3>Transaksi Masuk</h3>
+          <div class="stat-number"><%= typeof logs !== 'undefined' ? logs.filter(l => l.aktivitas && l.aktivitas.includes('masuk')).length : 0 %></div>
+        </div>
+      </div>
+      
+      <!-- Log Table -->
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>User</th>
+              <th>Role</th>
+              <th>Aktivitas</th>
+              <th>Plat Nomor</th>
+              <th>Biaya</th>
+              <th>Metode</th>
+              <th>Waktu</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (typeof logs === 'undefined' || logs.length === 0) { %>
+              <tr>
+                <td colspan="8" style="text-align: center; padding: 40px; color: #6c757d;">
+                  📭 Tidak ada data log aktivitas
+                </td>
+              </tr>
+            <% } else { %>
+              <% logs.forEach(log => { %>
+                <tr>
+                  <td><%= log.id_log %></td>
+                  <td><%= log.nama_lengkap || '-' %></td>
+                  <td>
+                    <% if (log.role === 'admin') { %>
+                      <span class="badge badge-danger">Admin</span>
+                    <% } else if (log.role === 'petugas') { %>
+                      <span class="badge badge-success">Petugas</span>
+                    <% } else if (log.role === 'owner') { %>
+                      <span class="badge badge-warning">Owner</span>
+                    <% } else { %>
+                      <span class="badge">-</span>
+                    <% } %>
+                  </td>
+                  <td><%= log.aktivitas %></td>
+                  <td>
+                    <% if (log.plat_nomor) { %>
+                      <strong style="color: #1a1a1a;"><%= log.plat_nomor %></strong>
+                    <% } else { %>
+                      <span style="color: #adb5bd;">-</span>
+                    <% } %>
+                  </td>
+                  <td>
+                    <% if (log.biaya_total && log.status_transaksi === 'keluar') { %>
+                      <strong style="color: #28a745;">Rp <%= parseFloat(log.biaya_total).toLocaleString('id-ID') %></strong>
+                    <% } else { %>
+                      <span style="color: #adb5bd;">-</span>
+                    <% } %>
+                  </td>
+                  <td>
+                    <% if (log.metode_pembayaran) { %>
+                      <% if (log.metode_pembayaran === 'QRIS') { %>
+                        <span class="badge" style="background: #e3f2fd; color: #1565c0; border: 1px solid #90caf9;">💳 QRIS</span>
+                      <% } else if (log.metode_pembayaran === 'CASH') { %>
+                        <span class="badge" style="background: #f3e5f5; color: #6a1b9a; border: 1px solid #ce93d8;">💵 CASH</span>
+                      <% } else { %>
+                        <%= log.metode_pembayaran %>
+                      <% } %>
+                    <% } else { %>
+                      <span style="color: #adb5bd;">-</span>
+                    <% } %>
+                  </td>
+                  <td style="white-space: nowrap;"><%= new Date(log.waktu_aktivitas).toLocaleString('id-ID') %></td>
+                </tr>
+              <% }) %>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

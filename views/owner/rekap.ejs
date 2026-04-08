@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rekap Transaksi</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <%- include('../partials/sidebar', { user, currentPage: 'rekap' }) %>
+  
+  <div class="main-content">
+    <div class="container">
+      <h1>📊 Rekap Transaksi</h1>
+    
+    <div class="table-container">
+      <form method="GET" action="/owner/rekap">
+        <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+          <div class="form-group" style="flex: 1;">
+            <label>Tanggal Mulai</label>
+            <input type="date" name="tanggal_mulai" value="<%= filter.tanggal_mulai || '' %>">
+          </div>
+          <div class="form-group" style="flex: 1;">
+            <label>Tanggal Selesai</label>
+            <input type="date" name="tanggal_selesai" value="<%= filter.tanggal_selesai || '' %>">
+          </div>
+          <div style="display: flex; align-items: flex-end;">
+            <button type="submit" class="btn btn-primary">Filter</button>
+          </div>
+        </div>
+      </form>
+      
+      <h3>Total Pendapatan: Rp <%= totalPendapatan.toLocaleString('id-ID') %></h3>
+      
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Plat Nomor</th>
+            <th>Jenis</th>
+            <th>Area</th>
+            <th>Petugas</th>
+            <th>Waktu Masuk</th>
+            <th>Waktu Keluar</th>
+            <th>Durasi (Jam)</th>
+            <th>Biaya</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% transaksi.forEach(t => { %>
+            <tr>
+              <td><%= t.id_parkir %></td>
+              <td><%= t.plat_nomor %></td>
+              <td><%= t.jenis_kendaraan %></td>
+              <td><%= t.nama_area %></td>
+              <td><%= t.nama_lengkap %></td>
+              <td><%= new Date(t.waktu_masuk).toLocaleString('id-ID') %></td>
+              <td><%= new Date(t.waktu_keluar).toLocaleString('id-ID') %></td>
+              <td><%= t.durasi_jam %></td>
+              <td>Rp <%= parseFloat(t.biaya_total).toLocaleString('id-ID') %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</body>
+</html>

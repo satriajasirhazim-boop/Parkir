@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - Sistem Parkir</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { 
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+    .login-container { 
+      background: #ffffff;
+      padding: 48px;
+      border-radius: 16px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+      width: 100%;
+      max-width: 440px;
+      border: 1px solid #e9ecef;
+    }
+    .logo {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+    .logo-icon {
+      font-size: 72px;
+      margin-bottom: 20px;
+      filter: grayscale(0.3);
+    }
+    h1 { 
+      text-align: center;
+      color: #1a1a1a;
+      margin-bottom: 8px;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+    .subtitle {
+      text-align: center;
+      color: #6c757d;
+      font-size: 14px;
+      margin-bottom: 36px;
+      font-weight: 400;
+    }
+    .form-group { 
+      margin-bottom: 24px;
+    }
+    label { 
+      display: block;
+      margin-bottom: 8px;
+      color: #495057;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    input { 
+      width: 100%;
+      padding: 14px 16px;
+      border: 1px solid #ced4da;
+      border-radius: 8px;
+      font-size: 15px;
+      transition: all 0.2s ease;
+      background: #ffffff;
+      color: #495057;
+    }
+    input:focus { 
+      outline: none;
+      border-color: #1a1a1a;
+      box-shadow: 0 0 0 3px rgba(26, 26, 26, 0.1);
+    }
+    button { 
+      width: 100%;
+      padding: 14px;
+      background: #1a1a1a;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 12px rgba(26, 26, 26, 0.2);
+    }
+    button:hover { 
+      background: #000000;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(26, 26, 26, 0.3);
+    }
+    button:active {
+      transform: translateY(0);
+    }
+    .error { 
+      background: #f8d7da;
+      color: #721c24;
+      padding: 14px 16px;
+      border-radius: 8px;
+      margin-bottom: 24px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 500;
+      border: 1px solid #f5c6cb;
+    }
+    .success {
+      background: #d4edda;
+      color: #155724;
+      padding: 14px 16px;
+      border-radius: 8px;
+      margin-bottom: 24px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 500;
+      border: 1px solid #c3e6cb;
+    }
+    .divider {
+      text-align: center;
+      margin: 28px 0 0 0;
+      color: #adb5bd;
+      font-size: 13px;
+    }
+    @media (max-width: 480px) {
+      .login-container {
+        padding: 36px 28px;
+      }
+      h1 {
+        font-size: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="login-container">
+    <div class="logo">
+      <div class="logo-icon">🅿️</div>
+      <h1>Sistem Parkir</h1>
+      <p class="subtitle">Silakan login untuk melanjutkan</p>
+    </div>
+    <% if (error) { %>
+      <div class="error">⚠️ <%= error %></div>
+    <% } %>
+    <% if (typeof logoutSuccess !== 'undefined' && logoutSuccess) { %>
+      <div class="success">✅ Logout berhasil! Sampai jumpa <%= userName %>.</div>
+    <% } %>
+    <form method="POST" action="/login">
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" name="username" placeholder="Masukkan username" maxlength="50" pattern="[^\s]+" title="Username tidak boleh mengandung spasi" required autofocus oninput="validateUsername(this)">
+        <small style="color: #6c757d; font-size: 12px;">Maksimal 50 karakter, tanpa spasi</small>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <div style="position: relative;">
+          <input type="password" id="password" name="password" placeholder="Masukkan password" maxlength="100" required style="padding-right: 45px;">
+          <span onclick="togglePassword('password', 'toggleIcon')" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); cursor: pointer; font-size: 20px; user-select: none;" id="toggleIcon">👁️</span>
+        </div>
+        <small style="color: #6c757d; font-size: 12px;">Maksimal 100 karakter</small>
+      </div>
+      <button type="submit">Login</button>
+    </form>
+    <div class="divider">
+      <small>© 2026 Sistem Parkir - All Rights Reserved</small>
+    </div>
+  </div>
+  
+  <script>
+    function validateUsername(input) {
+      if (input.value.includes(' ')) {
+        input.value = input.value.replace(/\s/g, '');
+        alert('⚠️ Username tidak boleh mengandung spasi!');
+      }
+    }
+    
+    function togglePassword(inputId, iconId) {
+      const input = document.getElementById(inputId);
+      const icon = document.getElementById(iconId);
+      
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.textContent = '🙈';
+      } else {
+        input.type = 'password';
+        icon.textContent = '👁️';
+      }
+    }
+  </script>
+</body>
+</html>

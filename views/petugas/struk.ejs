@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cetak Struk Parkir</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <%- include('../partials/sidebar', { user, currentPage: 'struk' }) %>
+  
+  <div class="main-content">
+    <div class="container">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px;">
+        <h1 style="margin: 0;">📝 Kendaraan Masuk Parkir</h1>
+        <a href="/petugas/dashboard" class="btn btn-warning">← Kembali</a>
+      </div>
+    
+    <div class="table-container">
+      <form method="POST" action="/petugas/struk/masuk" onsubmit="return validateForm()">
+        <h3 style="margin-bottom: 20px; color: #4f46e5;">Data Kendaraan</h3>
+        
+        <div class="form-group">
+          <label>Plat Nomor *</label>
+          <input type="text" name="plat_nomor" id="plat_nomor" placeholder="Contoh: B 1234 ABC" maxlength="15" required style="text-transform: uppercase;" oninput="checkMaxLength(this, 15)">
+          <small style="color: #6c757d; font-size: 12px;">Maksimal 15 karakter (<span id="count-plat">0</span>/15)</small>
+        </div>
+        
+        <div class="form-group">
+          <label>Jenis Kendaraan *</label>
+          <select name="jenis_kendaraan" required>
+            <option value="">-- Pilih Jenis --</option>
+            <option value="motor">Motor</option>
+            <option value="mobil">Mobil</option>
+            <option value="lainnya">Lainnya</option>
+          </select>
+        </div>
+        
+        <div class="form-group">
+          <label>Warna Kendaraan *</label>
+          <input type="text" name="warna" id="warna" placeholder="Contoh: Hitam, Putih, Merah" maxlength="20" required style="text-transform: uppercase;" oninput="checkMaxLength(this, 20)">
+          <small style="color: #6c757d; font-size: 12px;">Maksimal 20 karakter (<span id="count-warna">0</span>/20)</small>
+        </div>
+        
+        <div class="form-group">
+          <label>Nama Pemilik (Opsional)</label>
+          <input type="text" name="pemilik" id="pemilik" placeholder="Nama pemilik kendaraan (kosongkan jika tidak diketahui)" maxlength="50" oninput="checkMaxLength(this, 50)">
+          <small style="color: #6c757d; font-size: 12px;">Maksimal 50 karakter (<span id="count-pemilik">0</span>/50)</small>
+        </div>
+        
+        <hr style="margin: 30px 0; border: none; border-top: 2px solid #e5e7eb;">
+        
+        <h3 style="margin-bottom: 20px; color: #4f46e5;">Pilih Area Parkir</h3>
+        
+        <div class="form-group">
+          <label>Area Parkir *</label>
+          <select name="id_area" required>
+            <option value="">-- Pilih Area --</option>
+            <% areas.forEach(a => { %>
+              <option value="<%= a.id_area %>">
+                <%= a.nama_area %> - Tersedia: <%= a.kapasitas - a.terisi %> / <%= a.kapasitas %>
+              </option>
+            <% }) %>
+          </select>
+        </div>
+        
+        <div style="display: flex; gap: 12px; margin-top: 24px;">
+          <button type="submit" class="btn btn-success" style="flex: 1;">✓ Masuk Parkir</button>
+          <button type="reset" class="btn btn-warning" onclick="resetCounters()">↻ Reset</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  
+  <script>
+    function checkMaxLength(input, max) {
+      const countId = 'count-' + input.id;
+      const counter = document.getElementById(countId);
+      if (counter) {
+        counter.textContent = input.value.length;
+      }
+      
+      if (input.value.length >= max) {
+        alert(`⚠️ Maksimal ${max} karakter untuk ${input.previousElementSibling.textContent}`);
+      }
+    }
+    
+    function resetCounters() {
+      document.getElementById('count-plat').textContent = '0';
+      document.getElementById('count-warna').textContent = '0';
+      document.getElementById('count-pemilik').textContent = '0';
+    }
+    
+    function validateForm() {
+      const plat = document.getElementById('plat_nomor').value.trim();
+      if (plat.length === 0) {
+        alert('⚠️ Plat nomor tidak boleh kosong!');
+        return false;
+      }
+      return confirm('Konfirmasi data kendaraan sudah benar?');
+    }
+  </script>
+</body>
+</html>

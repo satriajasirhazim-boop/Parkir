@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Admin</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <%- include('../partials/sidebar', { user, currentPage: 'dashboard' }) %>
+  
+  <div class="main-content">
+    <div class="container">
+      <% if (typeof loginSuccess !== 'undefined' && loginSuccess) { %>
+        <div class="alert alert-success">
+          <span>✓</span>
+          <span>Login berhasil! Selamat datang <%= user.nama_lengkap %></span>
+          <span class="alert-close" onclick="this.parentElement.remove()">×</span>
+        </div>
+      <% } %>
+      
+      <h1>👋 Selamat Datang, <%= user.nama_lengkap %></h1>
+    
+    <div class="stats-grid">
+      <div class="stat-card">
+        <h3>👥 Total User</h3>
+        <p class="stat-number"><%= stats.users %></p>
+      </div>
+      <div class="stat-card">
+        <h3>🅿️ Area Parkir</h3>
+        <p class="stat-number"><%= stats.areas %></p>
+      </div>
+      <div class="stat-card">
+        <h3>🚗 Kendaraan Terdaftar</h3>
+        <p class="stat-number"><%= stats.kendaraan %></p>
+      </div>
+      <div class="stat-card">
+        <h3>📍 Kendaraan Parkir</h3>
+        <p class="stat-number"><%= stats.transaksi %></p>
+      </div>
+    </div>
+    
+    <h2>Menu Administrasi</h2>
+    <div class="menu-grid">
+      <a href="/admin/users" class="menu-card">
+        <h3>👥 Kelola User</h3>
+        <p>Tambah, edit, dan hapus data user sistem</p>
+      </a>
+      <a href="/admin/tarif" class="menu-card">
+        <h3>💰 Kelola Tarif</h3>
+        <p>Atur tarif parkir per jenis kendaraan</p>
+      </a>
+      <a href="/admin/area" class="menu-card">
+        <h3>🅿️ Kelola Area</h3>
+        <p>Manajemen area dan kapasitas parkir</p>
+      </a>
+      <a href="/admin/kendaraan" class="menu-card">
+        <h3>🚗 Kelola Kendaraan</h3>
+        <p>Database kendaraan yang terdaftar</p>
+      </a>
+      <a href="/admin/log" class="menu-card">
+        <h3>📋 Log Aktivitas</h3>
+        <p>Riwayat aktivitas sistem parkir</p>
+      </a>
+    </div>
+    </div>
+  </div>
+  
+  <script>
+    // Auto-hide alerts after 5 seconds
+    setTimeout(() => {
+      const alerts = document.querySelectorAll('.alert');
+      alerts.forEach(alert => {
+        alert.style.opacity = '0';
+        alert.style.transform = 'translateY(-10px)';
+        setTimeout(() => alert.remove(), 300);
+      });
+    }, 5000);
+  </script>
+</body>
+</html>

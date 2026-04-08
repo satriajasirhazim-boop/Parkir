@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Owner</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <%- include('../partials/sidebar', { user, currentPage: 'dashboard' }) %>
+  
+  <div class="main-content">
+    <div class="container">
+      <% if (typeof loginSuccess !== 'undefined' && loginSuccess) { %>
+        <div class="alert alert-success">
+          <span>✓</span>
+          <span>Login berhasil! Selamat datang <%= user.nama_lengkap %></span>
+          <span class="alert-close" onclick="this.parentElement.remove()">×</span>
+        </div>
+      <% } %>
+      
+      <h1>👋 Selamat Datang, <%= user.nama_lengkap %></h1>
+    
+    <div class="stats-grid">
+      <div class="stat-card">
+        <h3>💰 Total Pendapatan</h3>
+        <p class="stat-number">Rp <%= stats.pendapatan.toLocaleString('id-ID') %></p>
+      </div>
+      <div class="stat-card">
+        <h3>📊 Total Transaksi</h3>
+        <p class="stat-number"><%= stats.transaksi %></p>
+      </div>
+      <div class="stat-card">
+        <h3>📅 Transaksi Hari Ini</h3>
+        <p class="stat-number"><%= stats.hariIni %></p>
+      </div>
+    </div>
+    
+    <h2>Menu Owner</h2>
+    <div class="menu-grid">
+      <a href="/owner/rekap" class="menu-card">
+        <h3>📊 Rekap Transaksi</h3>
+        <p>Lihat laporan transaksi berdasarkan periode waktu</p>
+      </a>
+    </div>
+  </div>
+  
+  <script>
+    // Auto-hide alerts after 5 seconds
+    setTimeout(() => {
+      const alerts = document.querySelectorAll('.alert');
+      alerts.forEach(alert => {
+        alert.style.opacity = '0';
+        alert.style.transform = 'translateY(-10px)';
+        setTimeout(() => alert.remove(), 300);
+      });
+    }, 5000);
+  </script>
+</body>
+</html>

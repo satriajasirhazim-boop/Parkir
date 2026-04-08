@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Petugas</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <%- include('../partials/sidebar', { user, currentPage: 'dashboard' }) %>
+  
+  <div class="main-content">
+    <div class="container">
+      <% if (typeof loginSuccess !== 'undefined' && loginSuccess) { %>
+        <div class="alert alert-success">
+          <span>✓</span>
+          <span>Login berhasil! Selamat datang <%= user.nama_lengkap %></span>
+          <span class="alert-close" onclick="this.parentElement.remove()">×</span>
+        </div>
+      <% } %>
+      
+      <h1>👋 Selamat Datang, <%= user.nama_lengkap %></h1>
+    
+    <div class="stats-grid">
+      <div class="stat-card">
+        <h3>🚗 Kendaraan Parkir Saat Ini</h3>
+        <p class="stat-number"><%= transaksiAktif %></p>
+      </div>
+    </div>
+    
+    <h2>Status Area Parkir Real-time</h2>
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Nama Area</th>
+            <th>Kapasitas</th>
+            <th>Terisi</th>
+            <th>Tersedia</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% areas.forEach(area => { %>
+            <tr>
+              <td><strong><%= area.nama_area %></strong></td>
+              <td><%= area.kapasitas %></td>
+              <td><%= area.terisi %></td>
+              <td><%= area.kapasitas - area.terisi %></td>
+              <td>
+                <% if (area.terisi >= area.kapasitas) { %>
+                  <span class="badge badge-danger">🔴 Penuh</span>
+                <% } else if (area.terisi >= area.kapasitas * 0.8) { %>
+                  <span class="badge badge-warning">🟡 Hampir Penuh</span>
+                <% } else { %>
+                  <span class="badge badge-success">🟢 Tersedia</span>
+                <% } %>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+    
+    <h2>Menu Petugas</h2>
+    <div class="menu-grid">
+      <a href="/petugas/struk" class="menu-card">
+        <h3>📝 Cetak Struk</h3>
+        <p>Proses kendaraan masuk parkir</p>
+      </a>
+      <a href="/petugas/transaksi" class="menu-card">
+        <h3>🚗 Transaksi</h3>
+        <p>Proses kendaraan keluar parkir</p>
+      </a>
+    </div>
+    </div>
+  </div>
+  
+  <script>
+    // Auto-hide alerts after 5 seconds
+    setTimeout(() => {
+      const alerts = document.querySelectorAll('.alert');
+      alerts.forEach(alert => {
+        alert.style.opacity = '0';
+        alert.style.transform = 'translateY(-10px)';
+        setTimeout(() => alert.remove(), 300);
+      });
+    }, 5000);
+  </script>
+</body>
+</html>

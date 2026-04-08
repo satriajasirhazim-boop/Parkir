@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Transaksi Parkir</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .struk-container {
+      background: white;
+      padding: 32px;
+      border-radius: 12px;
+      border: 2px dashed #dee2e6;
+      margin-top: 24px;
+    }
+    .struk-header {
+      text-align: center;
+      border-bottom: 2px solid #dee2e6;
+      padding-bottom: 20px;
+      margin-bottom: 24px;
+    }
+    .struk-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid #f1f3f5;
+    }
+    .struk-row.total {
+      border-top: 2px solid #1a1a1a;
+      border-bottom: 2px solid #1a1a1a;
+      font-weight: 700;
+      font-size: 18px;
+      margin-top: 12px;
+      padding: 16px 0;
+    }
+    .payment-methods {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 24px 0;
+    }
+    .payment-option {
+      padding: 20px;
+      border: 2px solid #dee2e6;
+      border-radius: 8px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s ease;
+    }
+    .payment-option:hover {
+      border-color: #1a1a1a;
+      background: #f8f9fa;
+    }
+    .payment-option.active {
+      border-color: #1a1a1a;
+      background: #1a1a1a;
+      color: white;
+    }
+    .payment-option input[type="radio"] {
+      display: none;
+    }
+    .qris-container {
+      display: none;
+      background: #f8f9fa;
+      padding: 24px;
+      border-radius: 8px;
+      margin-top: 20px;
+      text-align: center;
+    }
+    .qris-container.show {
+      display: block;
+    }
+    #snap-container {
+      margin-top: 20px;
+    }
+  </style>
+  <script type="text/javascript" src="https://app.sandbox.midtrans.com/snap/snap.js" data-client-key="Mid-client-f_Sea7CzqDzalHdN"></script>
+</head>
+<body>
+  <%- include('../partials/sidebar', { user, currentPage: 'transaksi' }) %>
+  
+  <div class="main-content">
+    <div class="container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px;">
+      <h1 style="margin: 0;">🚗 Transaksi Parkir - Kendaraan Keluar</h1>
+      <a href="/petugas/dashboard" class="btn btn-warning">← Kembali</a>
+    </div>
+    
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Plat Nomor</th>
+            <th>Jenis</th>
+            <th>Area</th>
+            <th>Waktu Masuk</th>
+            <th>Tarif/Jam</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% transaksi.forEach(t => { %>
+            <tr>
+              <td><strong>#<%= t.id_parkir %></strong></td>
+              <td><strong><%= t.plat_nomor %></strong></td>
+              <td><%= t.jenis_kendaraan %></td>
+              <td><%= t.nama_area %></td>
+              <td><%= new Date(t.waktu_masuk).toLocaleString('id-ID') %></td>
+              <td>Rp <%= t.tarif_per_jam.toLocaleString('id-ID') %></td>
+              <td>
+                <button class="btn btn-danger" onclick="showStruk(<%= t.id_parkir %>, '<%= t.plat_nomor %>', '<%= t.jenis_kendaraan %>', '<%= new Date(t.waktu_masuk).toISOString() %>', <%= t.tarif_per_jam %>)">Keluar</button>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Modal Struk -->
+  <div id="strukModal" class="modal">
+    <div class="modal-content" style="max-width: 600px;">
+      <span class="close" onclick="closeStruk()">&times;</span>
+      <h2>💳 Struk Pembayaran Parkir</h2>
+      
+      <div class="struk-container">
+        <div class="struk-header">
+          <h3 style="margin: 0; font-size: 24px;">🅿️ SISTEM PARKIR</h3>
+          <p style="margin: 8px 0 0 0; color: #6c757d; font-size: 14px;">Struk Pembayaran</p>
+        </div>
+        
+        <div class="struk-row">
+          <span>ID Transaksi:</span>
+          <strong id="struk-id">-</strong>
+        </div>
+        <div class="struk-row">
+          <span>Plat Nomor:</span>
+          <strong id="struk-plat">-</strong>
+        </div>
+        <div class="struk-row">
+          <span>Jenis Kendaraan:</span>
+          <strong id="struk-jenis">-</strong>
+        </div>
+        <div class="struk-row">
+          <span>Waktu Masuk:</span>
+          <strong id="struk-masuk">-</strong>
+        </div>
+        <div class="struk-row">
+          <span>Waktu Keluar:</span>
+          <strong id="struk-keluar">-</strong>
+        </div>
+        <div class="struk-row">
+          <span>Durasi Parkir:</span>
+          <strong id="struk-durasi">-</strong>
+        </div>
+        <div class="struk-row">
+          <span>Tarif per Jam:</span>
+          <strong id="struk-tarif">-</strong>
+        </div>
+        <div class="struk-row total">
+          <span>TOTAL BAYAR:</span>
+          <strong id="struk-total">Rp 0</strong>
+        </div>
+      </div>
+
+      <h3 style="margin: 24px 0 16px 0; text-align: center;">Pilih Metode Pembayaran</h3>
+      
+      <form id="paymentForm" method="POST">
+        <div class="payment-methods">
+          <label class="payment-option" onclick="selectPayment('cash')">
+            <input type="radio" name="metode_pembayaran" value="cash" required>
+            <div style="font-size: 32px; margin-bottom: 8px;">💵</div>
+            <strong>CASH</strong>
+            <p style="font-size: 12px; color: #6c757d; margin-top: 4px;">Bayar Tunai</p>
+          </label>
+          
+          <label class="payment-option" onclick="selectPayment('qris')">
+            <input type="radio" name="metode_pembayaran" value="qris" required>
+            <div style="font-size: 32px; margin-bottom: 8px;">📱</div>
+            <strong>QRIS</strong>
+            <p style="font-size: 12px; color: #6c757d; margin-top: 4px;">Scan QR Code</p>
+          </label>
+        </div>
+
+        <div id="qrisContainer" class="qris-container">
+          <h4 style="margin-bottom: 16px;">🔄 Memproses Pembayaran QRIS...</h4>
+          <p style="color: #6c757d; margin-bottom: 16px;">Silakan scan QR Code di bawah ini</p>
+          <div id="snap-container"></div>
+        </div>
+
+        <div style="display: flex; gap: 12px; margin-top: 24px;">
+          <button type="submit" class="btn btn-success" style="flex: 1;" id="btnSubmit">✓ Proses Pembayaran</button>
+          <button type="button" class="btn btn-warning" onclick="closeStruk()">Batal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    let currentTransaksiId = null;
+    let selectedPaymentMethod = null;
+    let totalBayar = 0;
+
+    function showStruk(id, plat, jenis, waktuMasuk, tarif) {
+      currentTransaksiId = id;
+      
+      const masuk = new Date(waktuMasuk);
+      const keluar = new Date();
+      const durasiMs = keluar - masuk;
+      const durasiJam = Math.ceil(durasiMs / (1000 * 60 * 60));
+      totalBayar = durasiJam * tarif;
+      
+      document.getElementById('struk-id').textContent = '#' + id;
+      document.getElementById('struk-plat').textContent = plat;
+      document.getElementById('struk-jenis').textContent = jenis;
+      document.getElementById('struk-masuk').textContent = masuk.toLocaleString('id-ID');
+      document.getElementById('struk-keluar').textContent = keluar.toLocaleString('id-ID');
+      document.getElementById('struk-durasi').textContent = durasiJam + ' Jam';
+      document.getElementById('struk-tarif').textContent = 'Rp ' + tarif.toLocaleString('id-ID');
+      document.getElementById('struk-total').textContent = 'Rp ' + totalBayar.toLocaleString('id-ID');
+      
+      document.getElementById('strukModal').style.display = 'block';
+      document.getElementById('paymentForm').action = '/petugas/transaksi/keluar/' + id;
+      
+      // Reset payment selection
+      selectedPaymentMethod = null;
+      document.querySelectorAll('.payment-option').forEach(opt => opt.classList.remove('active'));
+      document.getElementById('qrisContainer').classList.remove('show');
+    }
+
+    function closeStruk() {
+      document.getElementById('strukModal').style.display = 'none';
+      currentTransaksiId = null;
+      selectedPaymentMethod = null;
+      snapToken = null;
+      paymentSuccess = false;
+      document.getElementById('snap-container').innerHTML = '';
+      document.getElementById('qrisContainer').classList.remove('show');
+      
+      // Reset tombol
+      document.getElementById('btnSubmit').style.display = 'inline-block';
+      document.getElementById('btnSubmit').innerHTML = '✓ Proses Pembayaran';
+      document.getElementById('btnSubmit').style.background = '';
+      
+      // Hapus tombol cetak & selesai jika ada
+      const btnCetak = document.getElementById('btnCetak');
+      const btnSelesai = document.getElementById('btnSelesai');
+      if (btnCetak) btnCetak.remove();
+      if (btnSelesai) btnSelesai.remove();
+    }
+
+    function selectPayment(method) {
+      selectedPaymentMethod = method;
+      
+      // Update UI
+      document.querySelectorAll('.payment-option').forEach(opt => opt.classList.remove('active'));
+      event.currentTarget.classList.add('active');
+      
+      // Check radio
+      document.querySelector(`input[value="${method}"]`).checked = true;
+      
+      // Show/hide QRIS
+      if (method === 'qris') {
+        document.getElementById('qrisContainer').classList.add('show');
+        initMidtrans();
+      } else {
+        document.getElementById('qrisContainer').classList.remove('show');
+      }
+    }
+
+    let snapToken = null;
+    let paymentSuccess = false;
+
+    function initMidtrans() {
+      // Clear container first
+      document.getElementById('snap-container').innerHTML = '<p style="text-align: center; color: #6c757d;">⏳ Memuat pembayaran...</p>';
+      
+      // Request snap token dari backend
+      fetch(`/petugas/transaksi/generate-qris/${currentTransaksiId}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (data.error) {
+          throw new Error(data.error);
+        }
+        
+        snapToken = data.token;
+        
+        // Tampilkan tombol untuk buka Snap
+        document.getElementById('snap-container').innerHTML = `
+          <div style="background: white; padding: 24px; border-radius: 8px; border: 2px solid #1a1a1a; text-align: center;">
+            <div style="font-size: 48px; margin-bottom: 16px;">📱</div>
+            <h4 style="margin-bottom: 12px; color: #1a1a1a;">Pembayaran QRIS Siap</h4>
+            <p style="color: #6c757d; margin-bottom: 20px; font-size: 14px;">
+              Total: <strong style="font-size: 18px; color: #1a1a1a;">Rp ${totalBayar.toLocaleString('id-ID')}</strong>
+            </p>
+            <button type="button" onclick="openSnapPayment()" class="btn btn-success" style="width: 100%;">
+              🔓 Buka Pembayaran QRIS
+            </button>
+          </div>
+        `;
+      })
+      .catch(error => {
+        console.error('Error:', error);
+        document.getElementById('snap-container').innerHTML = `
+          <div style="background: #fee2e2; padding: 20px; border-radius: 8px; border: 1px solid #fecaca;">
+            <p style="color: #991b1b; text-align: center;">
+              <strong>⚠️ Error:</strong> Gagal memuat pembayaran QRIS.<br>
+              <small>${error.message}</small>
+            </p>
+          </div>
+        `;
+      });
+    }
+
+    function openSnapPayment() {
+      if (!snapToken) {
+        alert('Token pembayaran tidak tersedia');
+        return;
+      }
+
+      // Gunakan snap.pay untuk popup mode (lebih stabil)
+      window.snap.pay(snapToken, {
+        onSuccess: function(result) {
+          console.log('Payment success:', result);
+          paymentSuccess = true;
+          
+          // Langsung submit form untuk simpan ke database
+          document.getElementById('paymentForm').submit();
+        },
+        onPending: function(result) {
+          console.log('Payment pending:', result);
+          alert('⏳ Pembayaran sedang diproses...');
+        },
+        onError: function(result) {
+          console.log('Payment error:', result);
+          alert('❌ Pembayaran gagal! Silakan coba lagi.');
+        },
+        onClose: function() {
+          console.log('Payment popup closed');
+          if (!paymentSuccess) {
+            alert('Pembayaran dibatalkan');
+          }
+        }
+      });
+    }
+
+    function cetakStruk() {
+      // Buat window baru untuk cetak
+      const printWindow = window.open('', '_blank', 'width=800,height=600');
+      
+      const strukContent = `
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <title>Struk Pembayaran Parkir</title>
+          <style>
+            body {
+              font-family: 'Courier New', monospace;
+              padding: 20px;
+              max-width: 400px;
+              margin: 0 auto;
+            }
+            .header {
+              text-align: center;
+              border-bottom: 2px dashed #000;
+              padding-bottom: 10px;
+              margin-bottom: 15px;
+            }
+            .row {
+              display: flex;
+              justify-content: space-between;
+              padding: 5px 0;
+              border-bottom: 1px dotted #ccc;
+            }
+            .total {
+              font-weight: bold;
+              font-size: 18px;
+              border-top: 2px solid #000;
+              border-bottom: 2px solid #000;
+              margin-top: 10px;
+              padding: 10px 0;
+            }
+            .footer {
+              text-align: center;
+              margin-top: 20px;
+              padding-top: 10px;
+              border-top: 2px dashed #000;
+            }
+            @media print {
+              button { display: none; }
+            }
+          </style>
+        </head>
+        <body>
+          <div class="header">
+            <h2>🅿️ SISTEM PARKIR</h2>
+            <p>STRUK PEMBAYARAN</p>
+            <p style="font-size: 12px;">${new Date().toLocaleString('id-ID')}</p>
+          </div>
+          
+          <div class="row">
+            <span>ID Transaksi:</span>
+            <strong>${document.getElementById('struk-id').textContent}</strong>
+          </div>
+          <div class="row">
+            <span>Plat Nomor:</span>
+            <strong>${document.getElementById('struk-plat').textContent}</strong>
+          </div>
+          <div class="row">
+            <span>Jenis Kendaraan:</span>
+            <strong>${document.getElementById('struk-jenis').textContent}</strong>
+          </div>
+          <div class="row">
+            <span>Waktu Masuk:</span>
+            <strong>${document.getElementById('struk-masuk').textContent}</strong>
+          </div>
+          <div class="row">
+            <span>Waktu Keluar:</span>
+            <strong>${document.getElementById('struk-keluar').textContent}</strong>
+          </div>
+          <div class="row">
+            <span>Durasi Parkir:</span>
+            <strong>${document.getElementById('struk-durasi').textContent}</strong>
+          </div>
+          <div class="row">
+            <span>Tarif per Jam:</span>
+            <strong>${document.getElementById('struk-tarif').textContent}</strong>
+          </div>
+          
+          <div class="row total">
+            <span>TOTAL BAYAR:</span>
+            <strong>${document.getElementById('struk-total').textContent}</strong>
+          </div>
+          
+          <div class="row">
+            <span>Metode Pembayaran:</span>
+            <strong>${selectedPaymentMethod === 'qris' ? 'QRIS' : 'CASH'}</strong>
+          </div>
+          <div class="row">
+            <span>Status:</span>
+            <strong style="color: green;">LUNAS</strong>
+          </div>
+          
+          <div class="footer">
+            <p>Terima Kasih</p>
+            <p style="font-size: 12px;">Simpan struk ini sebagai bukti pembayaran</p>
+          </div>
+          
+          <div style="text-align: center; margin-top: 20px;">
+            <button onclick="window.print()" style="padding: 10px 20px; background: #1a1a1a; color: white; border: none; border-radius: 5px; cursor: pointer;">
+              🖨️ Cetak
+            </button>
+            <button onclick="window.close()" style="padding: 10px 20px; background: #6c757d; color: white; border: none; border-radius: 5px; cursor: pointer; margin-left: 10px;">
+              Tutup
+            </button>
+          </div>
+        </body>
+        </html>
+      `;
+      
+      printWindow.document.write(strukContent);
+      printWindow.document.close();
+    }
+
+    document.getElementById('paymentForm').addEventListener('submit', function(e) {
+      e.preventDefault(); // Prevent default submit
+      
+      if (!selectedPaymentMethod) {
+        alert('Silakan pilih metode pembayaran!');
+        return false;
+      }
+      
+      // Untuk QRIS, harus bayar dulu
+      if (selectedPaymentMethod === 'qris' && !paymentSuccess) {
+        alert('⚠️ Silakan selesaikan pembayaran QRIS terlebih dahulu!');
+        return false;
+      }
+      
+      // Untuk CASH, konfirmasi dulu
+      if (selectedPaymentMethod === 'cash') {
+        if (!confirm('Konfirmasi pembayaran CASH sebesar Rp ' + totalBayar.toLocaleString('id-ID') + '?')) {
+          return false;
+        }
+      }
+      
+      // Langsung submit ke server untuk simpan
+      this.submit();
+    });
+
+    // Close modal when clicking outside
+    window.onclick = function(event) {
+      const modal = document.getElementById('strukModal');
+      if (event.target == modal) {
+        closeStruk();
+      }
+    }
+  </script>
+</body>
+</html>
+
+    </div>
+  </div>

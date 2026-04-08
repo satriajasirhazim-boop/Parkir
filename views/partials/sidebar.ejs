@@ -1,0 +1,82 @@
+<aside class="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-brand">
+      <span style="font-size: 32px;">🅿️</span>
+      <span>Sistem Parkir</span>
+    </div>
+    <div class="sidebar-user">
+      <div class="sidebar-user-name"><%= user.nama_lengkap %></div>
+      <div class="sidebar-user-role"><%= user.role %></div>
+    </div>
+  </div>
+  
+  <ul class="sidebar-menu">
+    <% if (user.role === 'admin') { %>
+      <li><a href="/admin/dashboard" class="<%= currentPage === 'dashboard' ? 'active' : '' %>">
+        <span>📊</span> <span>Dashboard</span>
+      </a></li>
+      <li><a href="/admin/users" class="<%= currentPage === 'users' ? 'active' : '' %>">
+        <span>👥</span> <span>Kelola User</span>
+      </a></li>
+      <li><a href="/admin/tarif" class="<%= currentPage === 'tarif' ? 'active' : '' %>">
+        <span>💰</span> <span>Kelola Tarif</span>
+      </a></li>
+      <li><a href="/admin/area" class="<%= currentPage === 'area' ? 'active' : '' %>">
+        <span>🅿️</span> <span>Kelola Area</span>
+      </a></li>
+      <li><a href="/admin/kendaraan" class="<%= currentPage === 'kendaraan' ? 'active' : '' %>">
+        <span>🚗</span> <span>Kelola Kendaraan</span>
+      </a></li>
+      <li><a href="/admin/log" class="<%= currentPage === 'log' ? 'active' : '' %>">
+        <span>📋</span> <span>Log Aktivitas</span>
+      </a></li>
+    <% } else if (user.role === 'petugas') { %>
+      <li><a href="/petugas/dashboard" class="<%= currentPage === 'dashboard' ? 'active' : '' %>">
+        <span>📊</span> <span>Dashboard</span>
+      </a></li>
+      <li><a href="/petugas/struk" class="<%= currentPage === 'struk' ? 'active' : '' %>">
+        <span>📝</span> <span>Kendaraan Masuk</span>
+      </a></li>
+      <li><a href="/petugas/transaksi" class="<%= currentPage === 'transaksi' ? 'active' : '' %>">
+        <span>🚗</span> <span>Kendaraan Keluar</span>
+      </a></li>
+    <% } else if (user.role === 'owner') { %>
+      <li><a href="/owner/dashboard" class="<%= currentPage === 'dashboard' ? 'active' : '' %>">
+        <span>📊</span> <span>Dashboard</span>
+      </a></li>
+      <li><a href="/owner/rekap" class="<%= currentPage === 'rekap' ? 'active' : '' %>">
+        <span>📈</span> <span>Rekap Transaksi</span>
+      </a></li>
+      <li><a href="/owner/log" class="<%= currentPage === 'log' ? 'active' : '' %>">
+        <span>📋</span> <span>Log Aktivitas</span>
+      </a></li>
+    <% } %>
+  </ul>
+  
+  <div class="sidebar-footer">
+    <a href="/logout" class="btn btn-danger" style="width: 100%; text-align: center; display: flex; align-items: center; justify-content: center; gap: 8px;">
+      <span>🚪</span> <span>Logout</span>
+    </a>
+  </div>
+</aside>
+
+<button class="mobile-menu-btn" onclick="toggleSidebar()">☰</button>
+
+<script>
+  function toggleSidebar() {
+    document.querySelector('.sidebar').classList.toggle('show');
+  }
+  
+  // Close sidebar when clicking outside on mobile
+  document.addEventListener('click', function(e) {
+    const sidebar = document.querySelector('.sidebar');
+    const menuBtn = document.querySelector('.mobile-menu-btn');
+    
+    if (window.innerWidth <= 768 && 
+        !sidebar.contains(e.target) && 
+        !menuBtn.contains(e.target) &&
+        sidebar.classList.contains('show')) {
+      sidebar.classList.remove('show');
+    }
+  });
+</script>

@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pembayaran Berhasil</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .success-container {
+      max-width: 600px;
+      margin: 40px auto;
+      text-align: center;
+    }
+    .success-icon {
+      font-size: 120px;
+      margin-bottom: 24px;
+      animation: scaleIn 0.5s ease;
+    }
+    @keyframes scaleIn {
+      from { transform: scale(0); }
+      to { transform: scale(1); }
+    }
+  </style>
+</head>
+<body>
+  <%- include('../partials/sidebar', { user, currentPage: 'transaksi' }) %>
+  
+  <div class="main-content">
+    <div class="container">
+    <div class="success-container">
+      <div class="success-icon">✅</div>
+      <h1 style="color: #28a745; margin-bottom: 16px;">Pembayaran Berhasil!</h1>
+      <p style="color: #6c757d; font-size: 16px; margin-bottom: 40px;">
+        Transaksi telah disimpan ke sistem
+      </p>
+    </div>
+
+    <div class="struk-container" style="max-width: 600px; margin: 0 auto;">
+      <div class="struk-header">
+        <h3 style="margin: 0; font-size: 24px;">🅿️ SISTEM PARKIR</h3>
+        <p style="margin: 8px 0 0 0; color: #6c757d; font-size: 14px;">Struk Pembayaran</p>
+      </div>
+      
+      <div class="struk-row">
+        <span>ID Transaksi:</span>
+        <strong>#<%= transaksi.id_parkir %></strong>
+      </div>
+      <div class="struk-row">
+        <span>Plat Nomor:</span>
+        <strong><%= transaksi.plat_nomor %></strong>
+      </div>
+      <div class="struk-row">
+        <span>Jenis Kendaraan:</span>
+        <strong><%= transaksi.jenis_kendaraan %></strong>
+      </div>
+      <div class="struk-row">
+        <span>Area Parkir:</span>
+        <strong><%= transaksi.nama_area %></strong>
+      </div>
+      <div class="struk-row">
+        <span>Waktu Masuk:</span>
+        <strong><%= new Date(transaksi.waktu_masuk).toLocaleString('id-ID') %></strong>
+      </div>
+      <div class="struk-row">
+        <span>Waktu Keluar:</span>
+        <strong><%= new Date(transaksi.waktu_keluar).toLocaleString('id-ID') %></strong>
+      </div>
+      <div class="struk-row">
+        <span>Durasi Parkir:</span>
+        <strong><%= transaksi.durasi_jam %> Jam</strong>
+      </div>
+      <div class="struk-row">
+        <span>Tarif per Jam:</span>
+        <strong>Rp <%= transaksi.tarif_per_jam.toLocaleString('id-ID') %></strong>
+      </div>
+      <div class="struk-row total">
+        <span>TOTAL BAYAR:</span>
+        <strong>Rp <%= parseFloat(transaksi.biaya_total).toLocaleString('id-ID') %></strong>
+      </div>
+      <div class="struk-row">
+        <span>Metode Pembayaran:</span>
+        <strong><%= transaksi.metode_pembayaran === 'qris' ? 'QRIS' : 'CASH' %></strong>
+      </div>
+      <% if (transaksi.reference_qris) { %>
+      <div class="struk-row">
+        <span>Reference:</span>
+        <strong style="font-size: 11px;"><%= transaksi.reference_qris %></strong>
+      </div>
+      <% } %>
+      <div class="struk-row">
+        <span>Status:</span>
+        <strong style="color: #28a745;">✓ LUNAS</strong>
+      </div>
+    </div>
+
+    <div style="max-width: 600px; margin: 32px auto; display: flex; gap: 12px;">
+      <button onclick="cetakStruk()" class="btn btn-primary" style="flex: 1;">
+        🖨️ Cetak Struk
+      </button>
+      <a href="/petugas/transaksi" class="btn btn-success" style="flex: 1;">
+        ✓ Selesai
+      </a>
+    </div>
+  </div>
+
+  <script>
+    function cetakStruk() {
+      const printWindow = window.open('', '_blank', 'width=800,height=600');
+      
+      const strukContent = `
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <title>Struk Pembayaran Parkir</title>
+          <style>
+            body {
+              font-family: 'Courier New', monospace;
+              padding: 20px;
+              max-width: 400px;
+              margin: 0 auto;
+            }
+            .header {
+              text-align: center;
+              border-bottom: 2px dashed #000;
+              padding-bottom: 10px;
+              margin-bottom: 15px;
+            }
+            .row {
+              display: flex;
+              justify-content: space-between;
+              padding: 5px 0;
+              border-bottom: 1px dotted #ccc;
+            }
+            .total {
+              font-weight: bold;
+              font-size: 18px;
+              border-top: 2px solid #000;
+              border-bottom: 2px solid #000;
+              margin-top: 10px;
+              padding: 10px 0;
+            }
+            .footer {
+              text-align: center;
+              margin-top: 20px;
+              padding-top: 10px;
+              border-top: 2px dashed #000;
+            }
+            @media print {
+              button { display: none; }
+            }
+          </style>
+        </head>
+        <body>
+          <div class="header">
+            <h2>🅿️ SISTEM PARKIR</h2>
+            <p>STRUK PEMBAYARAN</p>
+            <p style="font-size: 12px;">${new Date().toLocaleString('id-ID')}</p>
+          </div>
+          
+          <div class="row">
+            <span>ID Transaksi:</span>
+            <strong>#<%= transaksi.id_parkir %></strong>
+          </div>
+          <div class="row">
+            <span>Plat Nomor:</span>
+            <strong><%= transaksi.plat_nomor %></strong>
+          </div>
+          <div class="row">
+            <span>Jenis Kendaraan:</span>
+            <strong><%= transaksi.jenis_kendaraan %></strong>
+          </div>
+          <div class="row">
+            <span>Area Parkir:</span>
+            <strong><%= transaksi.nama_area %></strong>
+          </div>
+          <div class="row">
+            <span>Waktu Masuk:</span>
+            <strong><%= new Date(transaksi.waktu_masuk).toLocaleString('id-ID') %></strong>
+          </div>
+          <div class="row">
+            <span>Waktu Keluar:</span>
+            <strong><%= new Date(transaksi.waktu_keluar).toLocaleString('id-ID') %></strong>
+          </div>
+          <div class="row">
+            <span>Durasi Parkir:</span>
+            <strong><%= transaksi.durasi_jam %> Jam</strong>
+          </div>
+          <div class="row">
+            <span>Tarif per Jam:</span>
+            <strong>Rp <%= transaksi.tarif_per_jam.toLocaleString('id-ID') %></strong>
+          </div>
+          
+          <div class="row total">
+            <span>TOTAL BAYAR:</span>
+            <strong>Rp <%= parseFloat(transaksi.biaya_total).toLocaleString('id-ID') %></strong>
+          </div>
+          
+          <div class="row">
+            <span>Metode Pembayaran:</span>
+            <strong><%= transaksi.metode_pembayaran === 'qris' ? 'QRIS' : 'CASH' %></strong>
+          </div>
+          <div class="row">
+            <span>Status:</span>
+            <strong style="color: green;">LUNAS</strong>
+          </div>
+          
+          <div class="footer">
+            <p>Terima Kasih</p>
+            <p style="font-size: 12px;">Simpan struk ini sebagai bukti pembayaran</p>
+          </div>
+          
+          <div style="text-align: center; margin-top: 20px;">
+            <button onclick="window.print()" style="padding: 10px 20px; background: #1a1a1a; color: white; border: none; border-radius: 5px; cursor: pointer;">
+              🖨️ Cetak
+            </button>
+            <button onclick="window.close()" style="padding: 10px 20px; background: #6c757d; color: white; border: none; border-radius: 5px; cursor: pointer; margin-left: 10px;">
+              Tutup
+            </button>
+          </div>
+        </body>
+        </html>
+      `;
+      
+      printWindow.document.write(strukContent);
+      printWindow.document.close();
+    }
+  </script>
+</body>
+</html>
